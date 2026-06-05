@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Keyword Monitoring — Cost & Pricing Model</title>
+<style>
+  :root{
+    --bg:#0b0f17; --panel:#121826; --panel2:#0e1420; --line:#1f2937;
+    --txt:#e5e9f0; --muted:#8b95a7; --accent:#4f9cf9; --accent2:#34d399;
+    --warn:#f5a623; --danger:#f87171; --chip:#1b2436;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:ui-sans-serif,system-ui,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 70% -10%,#16203200,#0b0f17),var(--bg);color:var(--txt);}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px;}
+  h1{font-size:22px;margin:0 0 2px;letter-spacing:-.3px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:22px}
+  .grid{display:grid;grid-template-columns:380px 1fr;gap:20px}
+  @media(max-width:880px){.grid{grid-template-columns:1fr}}
+  .card{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--line);
+    border-radius:14px;padding:18px 18px 20px;}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 14px}
+  label{display:block;font-size:13px;margin:13px 0 6px;color:#c4ccd9}
+  .row{display:flex;align-items:center;gap:10px}
+  input[type=number],select{width:100%;background:#0a0e16;border:1px solid var(--line);color:var(--txt);
+    border-radius:9px;padding:9px 11px;font-size:14px;font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .inline{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.4}
+  .toggle{display:flex;align-items:center;gap:9px;margin-top:14px;cursor:pointer;font-size:13px;color:#c4ccd9}
+  .toggle input{width:16px;height:16px;accent-color:var(--accent2)}
+  .val{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600;min-width:54px;text-align:right}
+  /* results */
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+  .kpi{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 14px}
+  .kpi .lab{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .kpi .num{font-size:24px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+  .kpi .num.green{color:var(--accent2)} .kpi .num.blue{color:var(--accent)} .kpi .num.warn{color:var(--warn)}
+  .kpi .foot{font-size:11px;color:var(--muted);margin-top:4px}
+  table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  th,td{text-align:right;padding:9px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+  tr.active{background:#16203a}
+  tr.active td:first-child{color:var(--accent);font-weight:700}
+  .pill{display:inline-block;font-size:10px;padding:2px 7px;border-radius:20px;background:var(--chip);color:var(--muted);margin-left:6px}
+  .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;background:#0a0e16;
+    border:1px solid var(--line);border-radius:9px;padding:11px 13px;color:#9fb3d1;margin-top:8px;line-height:1.6}
+  .note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:14px;border-left:2px solid var(--warn);padding-left:12px}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:18px}
+  @media(max-width:880px){.split{grid-template-columns:1fr}}
+  .moneybig{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Keyword Monitoring — Cost & Pricing Model</h1>
+  <div class="sub">Per-keyword COGS for a pay-per-request listening backbone (e.g. API Direct), with suggested retail pricing. All figures USD / month.</div>
+
+  <div class="grid">
+    <!-- CONFIG -->
+    <div class="card">
+      <h2>Inputs</h2>
+
+      <label>Price per request (page) — $</label>
+      <input type="number" id="price" value="0.005" step="0.001" min="0">
+      <div class="hint">API Direct ≈ $0.003–$0.006 per page depending on endpoint.</div>
+
+      <label class="toggle"><input type="checkbox" id="sentiment" checked> Sentiment add-on (+$0.001/request)</label>
+
+      <label>Platforms per keyword <span class="pill">excl. X</span></label>
+      <div class="row"><input type="range" id="platforms" min="1" max="8" value="5"><span class="val" id="platformsV">5</span></div>
+      <div class="hint">e.g. Instagram, TikTok, Reddit, YouTube, +1. X is modeled separately below.</div>
+
+      <label>Avg pages per poll</label>
+      <div class="row"><input type="range" id="pages" min="1" max="5" step="0.5" value="1.5"><span class="val" id="pagesV">1.5</span></div>
+      <div class="hint">Quiet keywords ≈1. Cap viral keywords to protect margin.</div>
+
+      <label>Polling cadence</label>
+      <select id="cadence">
+        <option value="1">Daily — basic</option>
+        <option value="4">Every 6 hours</option>
+        <option value="24" selected>Hourly — standard</option>
+        <option value="96">Every 15 min — near real-time</option>
+        <option value="288">Every 5 min — real-time</option>
+      </select>
+
+      <div class="split" style="margin-top:4px">
+        <div>
+          <label>Infra / enrichment overhead</label>
+          <div class="row"><input type="range" id="infra" min="0" max="100" step="5" value="25"><span class="val" id="infraV">25%</span></div>
+        </div>
+        <div>
+          <label>Target gross margin</label>
+          <div class="row"><input type="range" id="margin" min="0" max="95" step="5" value="80"><span class="val" id="marginV">80%</span></div>
+        </div>
+      </div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0 4px">
+
+      <label class="toggle"><input type="checkbox" id="xon"> Add X / Twitter as a separate line</label>
+      <div class="inline" style="margin-top:8px">
+        <div>
+          <label style="margin-top:4px">X price / request — $</label>
+          <input type="number" id="xprice" value="0.006" step="0.001" min="0">
+        </div>
+        <div>
+          <label style="margin-top:4px">X pages / poll</label>
+          <input type="number" id="xpages" value="1.5" step="0.5" min="0">
+        </div>
+      </div>
+      <div class="hint">Via API Direct, X is ~$0.006/page (scraped) — usually just count it as one of your platforms above. Use ~$0.20 only if you hit X's <b>official</b> API / a licensed firehose.</div>
+
+      <hr style="border:0;border-top:1px solid var(--line);margin:18px 0 4px">
+
+      <label>Number of keywords (for account total)</label>
+      <input type="number" id="kw" value="10" step="1" min="1">
+    </div>
+
+    <!-- RESULTS -->
+    <div>
+      <div class="card">
+        <h2>Per keyword / month</h2>
+        <div class="kpis">
+          <div class="kpi"><div class="lab">Raw data COGS</div><div class="num blue" id="cogsKw">–</div><div class="foot" id="reqKw">– requests</div></div>
+          <div class="kpi"><div class="lab">+ Infra → true COGS</div><div class="num warn" id="trueKw">–</div><div class="foot" id="xfoot">X add-on: off</div></div>
+          <div class="kpi"><div class="lab">Suggested retail</div><div class="num green" id="retailKw">–</div><div class="foot" id="marginFoot">at 80% margin</div></div>
+        </div>
+        <div class="formula" id="formula"></div>
+      </div>
+
+      <div class="split">
+        <div class="card">
+          <h2>Account total — <span id="kwLabel">10</span> keywords</h2>
+          <div class="kpis" style="grid-template-columns:1fr 1fr">
+            <div class="kpi"><div class="lab">Monthly COGS</div><div class="num warn" id="cogsTot">–</div></div>
+            <div class="kpi"><div class="lab">Monthly revenue</div><div class="num green" id="revTot">–</div></div>
+          </div>
+          <div class="kpi" style="margin-top:0"><div class="lab">Gross profit / month</div><div class="num blue" id="profTot">–</div><div class="foot" id="profFoot"></div></div>
+        </div>
+
+        <div class="card">
+          <h2>COGS by cadence (per keyword)</h2>
+          <table id="tiers">
+            <thead><tr><th>Cadence</th><th>req/mo</th><th>COGS</th><th>Retail</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="note" id="note"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const usd = n => '$' + (n<10 ? n.toFixed(2) : Math.round(n).toLocaleString());
+const num = n => Math.round(n).toLocaleString();
+const DAYS = 30;
+
+const CADENCES = [
+  {label:'Daily', polls:1},
+  {label:'Every 6h', polls:4},
+  {label:'Hourly', polls:24},
+  {label:'Every 15 min', polls:96},
+  {label:'Every 5 min', polls:288},
+];
+
+function reqPrice(){ return (+$('price').value) + ($('sentiment').checked ? 0.001 : 0); }
+
+function perKeyword(polls){
+  const platforms = +$('platforms').value;
+  const pages = +$('pages').value;
+  const price = reqPrice();
+  const requests = platforms * polls * pages * DAYS;
+  let cogs = requests * price;
+  // X add-on
+  let xCogs = 0;
+  if($('xon').checked){
+    const xReq = (+$('xpages').value) * polls * DAYS; // X = 1 platform
+    xCogs = xReq * (+$('xprice').value);
+    cogs += xCogs;
+  }
+  const infra = +$('infra').value/100;
+  const trueCogs = cogs * (1+infra);
+  const margin = +$('margin').value/100;
+  const retail = margin >= 1 ? trueCogs*999 : trueCogs/(1-margin);
+  return {requests, cogs, xCogs, trueCogs, retail};
+}
+
+function render(){
+  // mirror slider values
+  $('platformsV').textContent = $('platforms').value;
+  $('pagesV').textContent = (+$('pages').value).toFixed(1);
+  $('infraV').textContent = $('infra').value+'%';
+  $('marginV').textContent = $('margin').value+'%';
+  $('marginFoot').textContent = 'at '+$('margin').value+'% margin';
+
+  const polls = +$('cadence').value;
+  const r = perKeyword(polls);
+
+  $('cogsKw').textContent = usd(r.cogs);
+  $('reqKw').textContent = num(r.requests) + ' requests';
+  $('trueKw').textContent = usd(r.trueCogs);
+  $('retailKw').textContent = usd(r.retail);
+  $('xfoot').textContent = $('xon').checked ? ('X add-on: '+usd(r.xCogs)) : 'X add-on: off';
+
+  const platforms = +$('platforms').value, pages = +$('pages').value;
+  $('formula').innerHTML =
+    `${platforms} platforms × ${polls} polls/day × ${pages} pages × ${DAYS} days × $${reqPrice().toFixed(3)}`
+    + `<br>= <b style="color:#4f9cf9">${num(r.requests)} req</b> → <b style="color:#4f9cf9">${usd(r.cogs)}</b> COGS`
+    + (`<br>+ ${$('infra').value}% infra → ${usd(r.trueCogs)} → ÷ (1−${$('margin').value}%) = <b style="color:#34d399">${usd(r.retail)}</b> retail`);
+
+  // account total
+  const k = +$('kw').value;
+  $('kwLabel').textContent = k; $('marginFootTmp');
+  const cogsTot = r.trueCogs * k, revTot = r.retail * k, prof = revTot - cogsTot;
+  $('cogsTot').textContent = usd(cogsTot);
+  $('revTot').textContent = usd(revTot);
+  $('profTot').textContent = usd(prof);
+  $('profFoot').textContent = revTot>0 ? (Math.round(prof/revTot*100)+'% gross margin') : '';
+
+  // tiers table
+  const tb = $('tiers').querySelector('tbody'); tb.innerHTML='';
+  CADENCES.forEach(c=>{
+    const rr = perKeyword(c.polls);
+    const tr = document.createElement('tr');
+    if(c.polls===polls) tr.className='active';
+    tr.innerHTML = `<td>${c.label}</td><td>${num(rr.requests)}</td><td>${usd(rr.cogs)}</td><td>${usd(rr.retail)}</td>`;
+    tb.appendChild(tr);
+  });
+
+  // crossover note
+  const monthlyReqAccount = r.requests * k;
+  let msg = `At <b>${num(monthlyReqAccount)}</b> requests/month across ${k} keyword(s). `;
+  if(monthlyReqAccount > 2_000_000){
+    msg += `⚠ Past ~2M req/mo — get quotes for a committed firehose; pay-per-request is likely no longer cheapest.`;
+  } else {
+    msg += `Pay-per-request is the right model at this volume. Re-evaluate against a firehose contract above ~2M req/mo.`;
+  }
+  msg += ` &nbsp;Reminder: validate Indonesian-language coverage before committing, and keep the provider behind your own connector layer.`;
+  $('note').innerHTML = msg;
+}
+
+document.querySelectorAll('input,select').forEach(el=>{
+  el.addEventListener('input', render);
+  el.addEventListener('change', render);
+});
+render();
+</script>
+</body>
+</html>
